@@ -314,8 +314,9 @@ impl GptPartitionName {
         index: usize,
         c: char,
     ) -> Result<(), GptPartitionNameSetCharError> {
-        // Ensure the index is valid.
-        if index > self.0.len() / 2 {
+        // Ensure the index is valid. The name is 72 bytes, i.e. 36
+        // UCS-2 characters, so valid character indices are 0..=35.
+        if index >= self.0.len() / 2 {
             return Err(GptPartitionNameSetCharError::Index);
         }
 

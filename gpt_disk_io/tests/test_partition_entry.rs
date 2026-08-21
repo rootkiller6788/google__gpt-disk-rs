@@ -11,7 +11,7 @@ mod common;
 use common::check_derives;
 use gpt_disk_types::{
     GptPartitionAttributes, GptPartitionEntry, GptPartitionName,
-    GptPartitionType, Guid, U16Le, U64Le,
+    GptPartitionNameSetCharError, GptPartitionType, Guid, U16Le, U64Le,
 };
 
 #[test]
@@ -140,6 +140,19 @@ fn test_partition_name() {
         name.0[i] = if (i % 2) == 0 { b'a' } else { 0 };
     }
     assert_eq!(name.to_string(), "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
+}
+
+#[test]
+fn test_partition_name_set_char_out_of_range() {
+    let mut name = GptPartitionName::default();
+
+    // The name is 72 bytes, i.e. 36 UCS-2 characters, so the last
+    // valid character index is 35.
+    assert_eq!(name.set_char(35, 'x'), Ok(()));
+    assert_eq!(
+        name.set_char(36, 'x'),
+        Err(GptPartitionNameSetCharError::Index)
+    );
 }
 
 #[test]
